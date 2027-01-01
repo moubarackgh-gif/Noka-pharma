@@ -365,13 +365,6 @@ export function PatientDiscoverView({
                 <p className="text-xs font-bold text-[#D9F976]">Votre médicament nécessite une ordonnance ?</p>
                 <p className="text-[11px] text-white/85">Présentez votre ordonnance directement au pharmacien.</p>
               </div>
-              <button
-                type="button"
-                onClick={onOpenPrescriptions}
-                className="min-h-[38px] shrink-0 cursor-pointer rounded-xl bg-[#D9F976] px-3.5 text-xs font-bold text-[#052E2B] transition hover:bg-[#CCF25A]"
-              >
-                Voir les informations
-              </button>
             </div>
           </div>
         </div>
@@ -414,7 +407,7 @@ export function PatientDiscoverView({
         </div>
       </section>
 
-      {/* 2. Medications Catalog — Immediately Visible & Easy to Order */}
+      {/* 2. Medications Catalog — Search and availability */}
       <section
         id="resultats-medicaments"
         className="w-full min-w-0 scroll-mt-20 space-y-4 sm:scroll-mt-24"
