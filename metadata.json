@@ -1,0 +1,10 @@
+{
+  "name": "Remix NokaPharma",
+  "description": "Plateforme SaaS pan-africaine de gestion des stocks pharmaceutiques, recherche de médicaments à proximité, livraison express et paiement Mobile Money avec tableau de bord analytique pour pharmaciens.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

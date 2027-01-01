@@ -1,0 +1,90 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Security headers for static Netlify hosting (iframe-compatible)
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    Permissions-Policy = "geolocation=(self), camera=(), microphone=()"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json; charset=utf-8"
+
+[[headers]]
+  for = "/robots.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/sitemap.xml"
+  [headers.values]
+    Content-Type = "application/xml; charset=utf-8"
+    Cache-Control = "public, max-age=3600"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Empêcher l'indexation des routes privées, comptes et espaces métiers
+[[headers]]
+  for = "/admin*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+[[headers]]
+  for = "/dashboard*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+[[headers]]
+  for = "/ordonnances*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+[[headers]]
+  for = "/commandes*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+[[headers]]
+  for = "/livreur*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+[[headers]]
+  for = "/assistant*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+# Si vous déployez le backend Express séparément (ex: Cloud Run / Railway / Render),
+# décommentez et remplacez l'URL ci-dessous pour relayer /api/*, /sitemap.xml et /robots.txt :
+# [[redirects]]
+#   from = "/api/*"
+#   to = "https://VOTRE-BACKEND-NOKAPHARMA.run.app/api/:splat"
+#   status = 200
+#   force = true
+# [[redirects]]
+#   from = "/sitemap.xml"
+#   to = "https://VOTRE-BACKEND-NOKAPHARMA.run.app/sitemap.xml"
+#   status = 200
+#   force = true
+
+# SPA fallback so React routes work seamlessly on Netlify
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+  force = false

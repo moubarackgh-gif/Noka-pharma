@@ -1,0 +1,21 @@
+User-agent: *
+Allow: /
+Allow: /a-propos
+Allow: /pharmacies
+Allow: /pharmacie/
+Allow: /medicament/
+Allow: /pays/
+Allow: /categories/
+Allow: /sante
+Allow: /mentions-legales
+
+# Espaces privés, comptes utilisateurs, ordonnances et administration
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /ordonnances
+Disallow: /commandes
+Disallow: /livreur
+Disallow: /assistant
+Disallow: /api/
+
+Sitemap: https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/sitemap.xml

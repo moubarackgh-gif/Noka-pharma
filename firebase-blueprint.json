@@ -1,0 +1,489 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "Profil utilisateur NokaPharma",
+      "description": "Informations privées du compte patient, pharmacien ou livreur.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "role": { "type": "string", "enum": ["patient", "pharmacist", "courier"] },
+        "city": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "preferredPharmacyId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "city", "createdAt", "updatedAt"]
+    },
+    "Pharmacy": {
+      "title": "Officine partenaire",
+      "description": "Vitrine publique non-PII d'une pharmacie africaine référencée sur NokaPharma.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "address": { "type": "string", "minLength": 4, "maxLength": 200 },
+        "phoneBusiness": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "hours": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "isOnDuty": { "type": "boolean" },
+        "isOpenNow": { "type": "boolean" },
+        "statusChangedAt": { "type": "string", "maxLength": 64 },
+        "deliveryFeeXof": { "type": "number" },
+        "deliveryTimeMin": { "type": "number" },
+        "deliveryRadiusKm": { "type": "number" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "mapX": { "type": "number" },
+        "mapY": { "type": "number" },
+        "rating": { "type": "number" },
+        "verified": { "type": "boolean" },
+        "merchantVerified": { "type": "boolean" },
+        "merchantVerificationStatus": { "type": "string", "enum": ["unverified", "pending", "verified", "rejected"] },
+        "plan": { "type": "string" },
+        "countryCode": { "type": "string", "minLength": 2, "maxLength": 2 },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "enabledPaymentMethods": { "type": "array" },
+        "paymentConfig": { "type": "object" },
+        "taxConfig": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerId", "name", "city", "district", "address", "phoneBusiness", "hours", "isOnDuty", "deliveryFeeXof", "deliveryTimeMin", "deliveryRadiusKm", "lat", "lng", "mapX", "mapY", "rating", "verified", "createdAt", "updatedAt"]
+    },
+    "Medication": {
+      "title": "Médicament en stock",
+      "description": "Article de stock pharmaceutique public avec lot, code-barres et blocage péremption.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pharmacyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "genericName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["Antibiotiques", "Antipaludiques", "Antalgiques", "Diabète & Cardio", "Pédiatrie", "Hydratation & Vitamines", "Respiratoire"] },
+        "dosage": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "form": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "priceXof": { "type": "number" },
+        "stockQty": { "type": "number" },
+        "lowStockThreshold": { "type": "number" },
+        "batchNumber": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "expiryDate": { "type": "string", "minLength": 7, "maxLength": 20 },
+        "requiresPrescription": { "type": "boolean" },
+        "taxExempt": { "type": "boolean" },
+        "taxCategory": { "type": "string", "enum": ["standard", "reduced", "exempt", "medical_essential"] },
+        "description": { "type": "string", "maxLength": 320 },
+        "barcode": { "type": "string", "maxLength": 40 },
+        "photoDataUrl": { "type": "string", "maxLength": 180000 },
+        "blockedExpired": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "pharmacyId", "ownerId", "name", "genericName", "category", "dosage", "form", "priceXof", "stockQty", "lowStockThreshold", "batchNumber", "expiryDate", "requiresPrescription", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Commande patient",
+      "description": "Commande avec ordonnance liée, paiement vérifié serveur et confirmation livraison OTP.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reference": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "patientPhone": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "pharmacyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pharmacyOwnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pharmacyName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "deliveryMode": { "type": "string", "enum": ["delivery", "pickup"] },
+        "deliveryAddress": { "type": "string", "maxLength": 220 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "courierName": { "type": "string", "maxLength": 100 },
+        "countryCode": { "type": "string", "minLength": 2, "maxLength": 2 },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "paymentMethod": { "type": "string", "enum": ["fedapay", "kkiapay", "mtn_momo", "moov_money", "orange_money", "wave", "mpesa", "airtel_money", "card", "cash_on_delivery"] },
+        "paymentFlow": { "type": "string", "enum": ["api_gateway", "manual_transfer", "cash_on_delivery"] },
+        "paymentPhone": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "paymentStatus": { "type": "string", "enum": ["awaiting_provider", "pending", "pending_confirmation", "paid", "confirmed", "failed", "refunded"] },
+        "paymentTxRef": { "type": "string", "minLength": 4, "maxLength": 80 },
+        "paymentMode": { "type": "string", "enum": ["live", "sandbox"] },
+        "receiptNumber": { "type": "string", "maxLength": 80 },
+        "manualTransferRef": { "type": "string", "maxLength": 120 },
+        "manualReceiverPhone": { "type": "string", "maxLength": 40 },
+        "checkoutBatchId": { "type": "string", "maxLength": 80 },
+        "prescriptionId": { "type": "string", "maxLength": 128 },
+        "otpVerified": { "type": "boolean" },
+        "deliveryProofNote": { "type": "string", "maxLength": 240 },
+        "patientLat": { "type": "number" },
+        "patientLng": { "type": "number" },
+        "patientAccuracyM": { "type": "number" },
+        "patientLocationUpdatedAt": { "type": "string", "maxLength": 64 },
+        "itemsCount": { "type": "number" },
+        "itemsSummary": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "subtotalXof": { "type": "number" },
+        "deliveryFeeXof": { "type": "number" },
+        "taxTotalXof": { "type": "number" },
+        "taxRuleSnapshot": { "type": "object" },
+        "nokaCommissionXof": { "type": "number" },
+        "totalXof": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "preparing", "in_transit", "delivered", "cancelled"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reference", "patientId", "patientName", "patientPhone", "pharmacyId", "pharmacyOwnerId", "pharmacyName", "deliveryMode", "deliveryAddress", "city", "paymentMethod", "paymentPhone", "paymentStatus", "paymentTxRef", "itemsCount", "itemsSummary", "subtotalXof", "deliveryFeeXof", "totalXof", "status", "createdAt", "updatedAt"]
+    },
+    "OrderItem": {
+      "title": "Ligne de commande",
+      "description": "Médicament commandé stocké en sous-collection.",
+      "type": "object",
+      "properties": {
+        "medicationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "dosage": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "quantity": { "type": "number" },
+        "unitPriceXof": { "type": "number" },
+        "lineTotalXof": { "type": "number" }
+      },
+      "required": ["medicationId", "name", "dosage", "quantity", "unitPriceXof", "lineTotalXof"]
+    },
+    "Transaction": {
+      "title": "Transaction Mobile Money",
+      "description": "Journal des paiements Mobile Money vérifiés serveur (numéro masqué uniquement).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderRef": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "pharmacyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pharmacyOwnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "provider": { "type": "string", "enum": ["fedapay", "kkiapay", "mtn_momo", "moov_money", "orange_money", "wave", "mpesa", "airtel_money", "card", "cash_on_delivery"] },
+        "paymentFlow": { "type": "string", "enum": ["api_gateway", "manual_transfer", "cash_on_delivery"] },
+        "countryCode": { "type": "string", "minLength": 2, "maxLength": 2 },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "nokaCommissionXof": { "type": "number" },
+        "manualTransferRef": { "type": "string", "maxLength": 120 },
+        "amountXof": { "type": "number" },
+        "status": { "type": "string", "enum": ["awaiting_provider", "pending", "pending_confirmation", "completed", "confirmed", "failed", "refunded"] },
+        "customerPhoneMasked": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "mode": { "type": "string", "enum": ["live", "sandbox"] },
+        "receiptNumber": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "orderRef", "pharmacyId", "pharmacyOwnerId", "provider", "amountXof", "status", "customerPhoneMasked", "createdAt"]
+    },
+    "LiveLocation": {
+      "title": "Position GPS en temps réel",
+      "description": "Position partagée volontairement (sans PII sensible : ni email, ni téléphone, ni adresse postale).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["patient", "pharmacist", "courier"] },
+        "displayLabel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "mapX": { "type": "number" },
+        "mapY": { "type": "number" },
+        "accuracyM": { "type": "number" },
+        "isSharing": { "type": "boolean" },
+        "pharmacyId": { "type": "string", "maxLength": 128 },
+        "orderRef": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "role", "displayLabel", "city", "lat", "lng", "mapX", "mapY", "accuracyM", "isSharing", "updatedAt"]
+    },
+    "Prescription": {
+      "title": "Ordonnance médicale privée",
+      "description": "Ordonnance téléversée par le patient, consultable uniquement par la pharmacie destinataire et l'administrateur.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reference": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "pharmacyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pharmacyOwnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pharmacyName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp", "application/pdf"] },
+        "filePreviewDataUrl": { "type": "string", "maxLength": 260000 },
+        "medicationNames": { "type": "string", "minLength": 2, "maxLength": 280 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewedBy": { "type": "string", "maxLength": 120 },
+        "reviewNote": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reference", "patientId", "patientName", "pharmacyId", "pharmacyOwnerId", "pharmacyName", "fileName", "mimeType", "medicationNames", "status", "createdAt", "updatedAt"]
+    },
+    "Favorite": {
+      "title": "Médicament favori",
+      "description": "Référence privée d'un médicament mis en favori par le patient.",
+      "type": "object",
+      "properties": {
+        "medicationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["medicationId", "createdAt"]
+    },
+    "StockMovement": {
+      "title": "Mouvement de stock",
+      "description": "Journal immuable des entrées, sorties, ventes, ajustements et blocages péremption.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pharmacyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pharmacyOwnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "medicationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "medicationName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "batchNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "type": { "type": "string", "enum": ["in", "out", "sale", "adjustment", "expired_block"] },
+        "quantityDelta": { "type": "number" },
+        "newQty": { "type": "number" },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "pharmacyId", "pharmacyOwnerId", "medicationId", "medicationName", "batchNumber", "type", "quantityDelta", "newQty", "actorName", "reason", "createdAt"]
+    },
+    "Employee": {
+      "title": "Employé d'officine",
+      "description": "Membre de l'équipe rattaché à une pharmacie.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pharmacyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pharmacyOwnerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "roleTitle": { "type": "string", "enum": ["Pharmacien adjoint", "Préparateur", "Caissier", "Livreur"] },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "pharmacyId", "pharmacyOwnerId", "fullName", "roleTitle", "email", "active", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification utilisateur",
+      "description": "Notification privée liée aux commandes, ordonnances ou alertes stock.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "category": { "type": "string", "enum": ["order", "prescription", "stock", "subscription", "system"] },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "recipientId", "title", "body", "category", "read", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "Journal d'audit immuable",
+      "description": "Trace des actions sensibles consultable uniquement par les administrateurs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "targetType": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "detail": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorId", "actorName", "action", "targetType", "targetId", "createdAt"]
+    },
+    "Report": {
+      "title": "Signalement plateforme",
+      "description": "Signalement soumis par un utilisateur et modéré par l'administration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reporterId", "subject", "description", "status", "createdAt"]
+    },
+    "CountryConfig": {
+      "title": "Configuration multi-pays",
+      "description": "Devise, prestataires autorisés et règles fiscales par pays (administrateur uniquement).",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 2 },
+        "name": { "type": "string" },
+        "city": { "type": "string" },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "providers": { "type": "array" },
+        "taxRule": { "type": "object" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "name", "currency", "updatedAt"]
+    },
+    "AdminPaymentMethod": {
+      "title": "Moyen de paiement abonnement (Admin)",
+      "description": "Numéro Mobile Money configuré par l'administrateur pour encaisser les abonnements.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "providerType": { "type": "string", "enum": ["mtn_momo", "moov_money", "orange_money", "wave", "mpesa", "airtel_money", "other"] },
+        "phone": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "accountName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "instructions": { "type": "string", "maxLength": 300 },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "label", "providerType", "phone", "accountName", "active", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "SubscriptionPaymentRequest": {
+      "title": "Preuve de paiement d'abonnement",
+      "description": "Capture d'écran envoyée par un abonné pour validation manuelle par l'administrateur.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reference": { "type": "string", "minLength": 4, "maxLength": 60 },
+        "requesterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "requesterEmail": { "type": "string", "maxLength": 160 },
+        "pharmacyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pharmacyName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "planId": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "billingCycle": { "type": "string", "enum": ["monthly", "annual"] },
+        "periodDays": { "type": "number" },
+        "amountXof": { "type": "number" },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "paymentMethodId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "paymentMethodLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "paymentMethodPhone": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "senderPhone": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "transferRef": { "type": "string", "maxLength": 120 },
+        "note": { "type": "string", "maxLength": 300 },
+        "proofDataUrl": { "type": "string", "maxLength": 260000 },
+        "proofFileName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 300 },
+        "reviewedBy": { "type": "string", "maxLength": 120 },
+        "approvedEndsAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reference", "requesterUid", "requesterName", "pharmacyId", "pharmacyName", "planId", "planName", "billingCycle", "periodDays", "amountXof", "currency", "paymentMethodId", "paymentMethodLabel", "paymentMethodPhone", "senderPhone", "proofDataUrl", "proofFileName", "status", "createdAt", "updatedAt"]
+    },
+    "AppSettings": {
+      "title": "Paramètres globaux de la plateforme",
+      "description": "Configuration publique non-PII (maintenance, inscriptions, politique de mise à jour en temps réel et obligatoire).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "enum": ["global"] },
+        "appName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "supportEmail": { "type": "string", "maxLength": 160 },
+        "supportPhone": { "type": "string", "maxLength": 40 },
+        "defaultCurrency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+        "defaultTrialDays": { "type": "number" },
+        "maintenanceMode": { "type": "boolean" },
+        "maintenanceMessage": { "type": "string", "maxLength": 240 },
+        "registrationsOpen": { "type": "boolean" },
+        "defaultPlanId": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "disabledProviders": { "type": "array" },
+        "zeroCommissionEnforced": { "type": "boolean" },
+        "providerFeeDisclaimer": { "type": "string", "maxLength": 320 },
+        "latestVersion": { "type": "string", "maxLength": 32, "pattern": "^([0-9]+\\.[0-9]+\\.[0-9]+([\\-+][0-9A-Za-z.\\-]+)?)?$" },
+        "minRequiredVersion": { "type": "string", "maxLength": 32, "pattern": "^([0-9]+\\.[0-9]+\\.[0-9]+([\\-+][0-9A-Za-z.\\-]+)?)?$" },
+        "forceUpdate": { "type": "boolean" },
+        "updateReleaseNotes": { "type": "string", "maxLength": 320 },
+        "updateStoreUrl": { "type": "string", "maxLength": 240, "pattern": "^(https://.*)?$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "appName", "supportEmail", "supportPhone", "defaultCurrency", "defaultTrialDays", "maintenanceMode", "registrationsOpen", "defaultPlanId", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "type": "object" },
+      "description": "Registre des administrateurs vérifiés."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profils privés des patients, pharmaciens et livreurs."
+    },
+    "/pharmacies/{pharmacyId}": {
+      "schema": { "$ref": "#/entities/Pharmacy" },
+      "description": "Catalogue public des pharmacies partenaires avec géolocalisation et abonnement."
+    },
+    "/medications/{medId}": {
+      "schema": { "$ref": "#/entities/Medication" },
+      "description": "Catalogue public des médicaments, lots, codes-barres et blocages péremption."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Commandes privées accessibles au patient, pharmacien et administrateur."
+    },
+    "/orders/{orderId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/OrderItem" },
+      "description": "Lignes détaillées d'une commande."
+    },
+    "/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Journal comptable Mobile Money accessible au pharmacien et à l'administrateur."
+    },
+    "/liveLocations/{userId}": {
+      "schema": { "$ref": "#/entities/LiveLocation" },
+      "description": "Positions GPS en temps réel partagées volontairement."
+    },
+    "/prescriptions/{rxId}": {
+      "schema": { "$ref": "#/entities/Prescription" },
+      "description": "Ordonnances privées isolées entre patient et pharmacie autorisée."
+    },
+    "/favorites/{userId}/items/{medId}": {
+      "schema": { "$ref": "#/entities/Favorite" },
+      "description": "Favoris privés du patient."
+    },
+    "/stockMovements/{movId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "Historique immuable des mouvements de stock par officine."
+    },
+    "/employees/{empId}": {
+      "schema": { "$ref": "#/entities/Employee" },
+      "description": "Employés rattachés à chaque pharmacie."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Notifications ciblées par utilisateur."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Journal immuable des actions sensibles réservé à l'administration."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Signalements utilisateurs modérés par l'administration."
+    },
+    "/countryConfigs/{countryCode}": {
+      "schema": { "$ref": "#/entities/CountryConfig" },
+      "description": "Configuration multi-pays, devises, prestataires et règles fiscales."
+    },
+    "/adminPaymentMethods/{methodId}": {
+      "schema": { "$ref": "#/entities/AdminPaymentMethod" },
+      "description": "Moyens de paiement Mobile Money administrateur pour les abonnements (lecture publique, gestion admin uniquement)."
+    },
+    "/subscriptionRequests/{reqId}": {
+      "schema": { "$ref": "#/entities/SubscriptionPaymentRequest" },
+      "description": "Demandes de paiement d'abonnement avec capture d'écran (isolées entre demandeur et admin)."
+    },
+    "/appSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppSettings" },
+      "description": "Paramètres globaux publics (lecture publique du doc global, écriture admin uniquement)."
+    }
+  }
+}

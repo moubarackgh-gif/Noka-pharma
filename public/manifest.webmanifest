@@ -1,0 +1,62 @@
+{
+  "id": "/",
+  "name": "NokaPharma — Pharmacies & Santé",
+  "short_name": "NokaPharma",
+  "description": "Recherche de médicaments disponibles en pharmacie, ordonnances privées, paiements Mobile Money et livraison rapide.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "prefer_related_applications": false,
+  "categories": ["medical", "health", "shopping"],
+  "theme_color": "#052E2B",
+  "background_color": "#052E2B",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Rechercher un médicament",
+      "short_name": "Rechercher",
+      "url": "/",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Pharmacies proches",
+      "short_name": "Pharmacies",
+      "url": "/pharmacies",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Mes ordonnances",
+      "short_name": "Ordonnances",
+      "url": "/ordonnances",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Mes commandes",
+      "short_name": "Commandes",
+      "url": "/commandes",
+      "icons": [{ "src": "/pwa-192x192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Refus global par défaut : aucun fichier médical n'est jamais public
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        firestore.exists(/databases/ai-studio-0036bf35-4889-4bd5-bf95-3db072426fa6/documents/admins/$(request.auth.uid))
+        || request.auth.token.email == 'stonefamily771@gmail.com'
+      );
+    }
+
+    function isPharmacyOwner(pharmacyId) {
+      return isVerified()
+        && firestore.exists(/databases/ai-studio-0036bf35-4889-4bd5-bf95-3db072426fa6/documents/pharmacies/$(pharmacyId))
+        && firestore.get(/databases/ai-studio-0036bf35-4889-4bd5-bf95-3db072426fa6/documents/pharmacies/$(pharmacyId)).data.ownerId == request.auth.uid;
+    }
+
+    function isAllowedMedicalFile() {
+      return request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType in [
+          'image/jpeg',
+          'image/png',
+          'image/webp',
+          'application/pdf'
+        ];
+    }
+
+    // Ordonnances médicales strictement privées : patient propriétaire, officine destinataire ou admin
+    match /prescriptions/{pharmacyId}/{patientId}/{rxId}/{fileName} {
+      allow read: if isVerified() && (
+        request.auth.uid == patientId
+        || isPharmacyOwner(pharmacyId)
+        || isAdmin()
+      );
+      allow create: if isVerified()
+        && request.auth.uid == patientId
+        && isAllowedMedicalFile()
+        && request.resource.metadata.patientId == request.auth.uid
+        && request.resource.metadata.pharmacyId == pharmacyId
+        && request.resource.metadata.visibility == 'private';
+      // Documents médicaux immuables après dépôt (suppression réservée admin)
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+  }
+}

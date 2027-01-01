@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="fr-SN" href="https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/pays/senegal" />
+    <xhtml:link rel="alternate" hreflang="fr-CI" href="https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/pays/cote-divoire" />
+    <xhtml:link rel="alternate" hreflang="fr-CM" href="https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/pays/cameroun" />
+    <xhtml:link rel="alternate" hreflang="fr-BJ" href="https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/pays/benin" />
+    <xhtml:link rel="alternate" hreflang="fr-KE" href="https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/pays/kenya" />
+    <xhtml:link rel="alternate" hreflang="fr-CD" href="https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/pays/rd-congo" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/" />
+  </url>
+  <url>
+    <loc>https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/a-propos</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/pharmacies</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/sante</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/mentions-legales</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/pays/senegal</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/pays/cote-divoire</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/pays/cameroun</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/pays/benin</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/pays/kenya</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/pays/rd-congo</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/categories/antibiotiques</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/categories/antipaludiques</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/categories/antalgiques</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/categories/diabete-cardio</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/categories/pediatrie</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/categories/hydratation-vitamines</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://ais-pre-tdtosmtj5zsopxb5ekmhqn-281020889228.europe-west1.run.app/categories/respiratoire</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+</urlset>

@@ -1,0 +1,1027 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        || request.auth.token.email in ['stonefamily771@gmail.com', 'coeurnoir6889@gmail.com']
+      );
+    }
+
+    function isValidCity(city) {
+      return city is string && city.size() >= 2 && city.size() <= 80;
+    }
+
+    function isValidCategory(cat) {
+      return cat is string && cat in [
+        'Antibiotiques',
+        'Antipaludiques',
+        'Antalgiques',
+        'Diabète & Cardio',
+        'Pédiatrie',
+        'Hydratation & Vitamines',
+        'Respiratoire'
+      ];
+    }
+
+    function isValidProvider(p) {
+      return p is string && p in [
+        'fedapay',
+        'kkiapay',
+        'mtn_momo',
+        'moov_money',
+        'orange_money',
+        'wave',
+        'mpesa',
+        'airtel_money',
+        'card',
+        'cash_on_delivery'
+      ];
+    }
+
+    function isValidPaymentFlow(f) {
+      return f is string && f in ['api_gateway', 'manual_transfer', 'cash_on_delivery'];
+    }
+
+    function isValidCurrency(c) {
+      return c is string && c.matches('^[A-Z]{3}$');
+    }
+
+    function isValidOrderStatus(s) {
+      return s is string && s in ['pending', 'preparing', 'in_transit', 'delivered', 'cancelled'];
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'city', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'phone', 'role', 'city', 'preferredPharmacyId', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 40))
+        && data.role is string && data.role in ['patient', 'pharmacist', 'courier']
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 60
+        && (!('preferredPharmacyId' in data) || (data.preferredPharmacyId is string && data.preferredPharmacyId.size() <= 128))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPharmacy(data) {
+      return data.keys().hasAll([
+        'id', 'ownerId', 'name', 'city', 'district', 'address', 'phoneBusiness',
+        'hours', 'isOnDuty', 'deliveryFeeXof', 'deliveryTimeMin', 'deliveryRadiusKm',
+        'lat', 'lng', 'mapX', 'mapY', 'rating', 'verified', 'createdAt', 'updatedAt'
+      ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'city', 'district', 'address', 'phoneBusiness',
+          'hours', 'isOnDuty', 'isOpenNow', 'statusChangedAt',
+          'deliveryFeeXof', 'deliveryTimeMin', 'deliveryRadiusKm',
+          'lat', 'lng', 'mapX', 'mapY', 'rating', 'verified',
+          'merchantVerified', 'merchantVerificationStatus',
+          'plan', 'countryCode', 'currency',
+          'enabledPaymentMethods', 'paymentConfig', 'taxConfig',
+          'subscriptionStatus', 'subscriptionCycle', 'subscriptionEndsAt',
+          'lastSubscriptionTxId', 'lastSubscriptionPaidAt',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && isValidCity(data.city)
+        && data.district is string && data.district.size() >= 2 && data.district.size() <= 80
+        && data.address is string && data.address.size() >= 4 && data.address.size() <= 200
+        && data.phoneBusiness is string && data.phoneBusiness.size() >= 6 && data.phoneBusiness.size() <= 40
+        && data.hours is string && data.hours.size() >= 3 && data.hours.size() <= 80
+        && data.isOnDuty is bool
+        && (!('isOpenNow' in data) || data.isOpenNow is bool)
+        && (!('statusChangedAt' in data) || (data.statusChangedAt is string && data.statusChangedAt.size() <= 64))
+        && data.deliveryFeeXof is number && data.deliveryFeeXof >= 0 && data.deliveryFeeXof <= 250000
+        && data.deliveryTimeMin is number && data.deliveryTimeMin >= 5 && data.deliveryTimeMin <= 180
+        && data.deliveryRadiusKm is number && data.deliveryRadiusKm >= 1 && data.deliveryRadiusKm <= 50
+        && data.lat is number && data.lat >= -90 && data.lat <= 90
+        && data.lng is number && data.lng >= -180 && data.lng <= 180
+        && data.mapX is number && data.mapX >= 0 && data.mapX <= 100
+        && data.mapY is number && data.mapY >= 0 && data.mapY <= 100
+        && data.rating is number && data.rating >= 0 && data.rating <= 5
+        && data.verified is bool
+        && (!('merchantVerified' in data) || data.merchantVerified is bool)
+        && (!('merchantVerificationStatus' in data) || (data.merchantVerificationStatus is string && data.merchantVerificationStatus in ['unverified', 'pending', 'verified', 'rejected']))
+        && (!('plan' in data) || (data.plan is string && isValidId(data.plan) && data.plan.size() <= 48))
+        && (!('countryCode' in data) || (data.countryCode is string && data.countryCode.size() == 2))
+        && (!('currency' in data) || isValidCurrency(data.currency))
+        && (!('enabledPaymentMethods' in data) || (data.enabledPaymentMethods is list && data.enabledPaymentMethods.size() <= 12))
+        && (!('paymentConfig' in data) || data.paymentConfig is map)
+        && (!('taxConfig' in data) || data.taxConfig is map)
+        && (!('subscriptionStatus' in data) || (data.subscriptionStatus is string && data.subscriptionStatus in ['trial', 'active', 'expiring_soon', 'expired']))
+        && (!('subscriptionCycle' in data) || (data.subscriptionCycle is string && data.subscriptionCycle in ['monthly', 'annual']))
+        && (!('subscriptionEndsAt' in data) || (data.subscriptionEndsAt is string && data.subscriptionEndsAt.size() <= 64))
+        && (!('lastSubscriptionTxId' in data) || (data.lastSubscriptionTxId is string && data.lastSubscriptionTxId.size() <= 128))
+        && (!('lastSubscriptionPaidAt' in data) || (data.lastSubscriptionPaidAt is string && data.lastSubscriptionPaidAt.size() <= 64))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMedication(data) {
+      return data.keys().hasAll([
+        'id', 'pharmacyId', 'ownerId', 'name', 'genericName', 'category',
+        'dosage', 'form', 'priceXof', 'stockQty', 'lowStockThreshold',
+        'batchNumber', 'expiryDate', 'requiresPrescription', 'createdAt', 'updatedAt'
+      ])
+        && data.keys().hasOnly([
+          'id', 'pharmacyId', 'ownerId', 'name', 'genericName', 'category',
+          'dosage', 'form', 'priceXof', 'stockQty', 'lowStockThreshold',
+          'batchNumber', 'expiryDate', 'requiresPrescription', 'taxExempt', 'taxCategory',
+          'description', 'barcode', 'photoDataUrl', 'blockedExpired', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.pharmacyId)
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.genericName is string && data.genericName.size() >= 2 && data.genericName.size() <= 120
+        && isValidCategory(data.category)
+        && data.dosage is string && data.dosage.size() >= 1 && data.dosage.size() <= 60
+        && data.form is string && data.form.size() >= 2 && data.form.size() <= 60
+        && data.priceXof is number && data.priceXof >= 50 && data.priceXof <= 20000000
+        && data.stockQty is number && data.stockQty >= 0 && data.stockQty <= 100000
+        && data.lowStockThreshold is number && data.lowStockThreshold >= 0 && data.lowStockThreshold <= 10000
+        && data.batchNumber is string && data.batchNumber.size() >= 2 && data.batchNumber.size() <= 40
+        && data.expiryDate is string && data.expiryDate.size() >= 7 && data.expiryDate.size() <= 20
+        && data.requiresPrescription is bool
+        && (!('taxExempt' in data) || data.taxExempt is bool)
+        && (!('taxCategory' in data) || (data.taxCategory is string && data.taxCategory in ['standard', 'reduced', 'exempt', 'medical_essential']))
+        && (!('description' in data) || (data.description is string && data.description.size() <= 320))
+        && (!('barcode' in data) || (data.barcode is string && data.barcode.size() <= 40))
+        && (!('photoDataUrl' in data) || (data.photoDataUrl is string && data.photoDataUrl.size() <= 180000 && (data.photoDataUrl.matches('^data:image/(jpeg|png|webp);base64,.*') || data.photoDataUrl.matches('^https://.*'))))
+        && (!('blockedExpired' in data) || data.blockedExpired is bool)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+        'id', 'reference', 'patientId', 'patientName', 'patientPhone',
+        'pharmacyId', 'pharmacyOwnerId', 'pharmacyName', 'deliveryMode',
+        'deliveryAddress', 'city', 'paymentMethod', 'paymentPhone',
+        'paymentStatus', 'paymentTxRef', 'itemsCount', 'itemsSummary',
+        'subtotalXof', 'deliveryFeeXof', 'totalXof', 'status', 'createdAt', 'updatedAt'
+      ])
+        && data.keys().hasOnly([
+          'id', 'reference', 'patientId', 'patientName', 'patientPhone',
+          'pharmacyId', 'pharmacyOwnerId', 'pharmacyName', 'countryCode', 'currency',
+          'deliveryMode', 'deliveryAddress', 'city', 'courierName', 'assignedCourierId', 'courierId',
+          'paymentMethod', 'paymentFlow', 'paymentPhone',
+          'paymentStatus', 'paymentTxRef', 'paymentMode', 'receiptNumber',
+          'manualTransferRef', 'manualReceiverPhone', 'checkoutBatchId',
+          'prescriptionId', 'otpVerified', 'deliveryProofNote',
+          'patientLat', 'patientLng', 'patientAccuracyM', 'patientLocationUpdatedAt',
+          'itemsCount', 'itemsSummary', 'subtotalXof', 'deliveryFeeXof',
+          'taxTotalXof', 'taxRuleSnapshot', 'nokaCommissionXof', 'providerFeeNote',
+          'totalXof', 'status', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.reference is string && data.reference.size() >= 4 && data.reference.size() <= 40
+        && isValidId(data.patientId)
+        && data.patientName is string && data.patientName.size() >= 1 && data.patientName.size() <= 120
+        && data.patientPhone is string && data.patientPhone.size() >= 6 && data.patientPhone.size() <= 40
+        && isValidId(data.pharmacyId)
+        && isValidId(data.pharmacyOwnerId)
+        && data.pharmacyName is string && data.pharmacyName.size() >= 2 && data.pharmacyName.size() <= 120
+        && (!('countryCode' in data) || (data.countryCode is string && data.countryCode.size() == 2))
+        && (!('currency' in data) || isValidCurrency(data.currency))
+        && data.deliveryMode is string && data.deliveryMode in ['delivery', 'pickup']
+        && data.deliveryAddress is string && data.deliveryAddress.size() <= 220
+        && isValidCity(data.city)
+        && (!('courierName' in data) || (data.courierName is string && data.courierName.size() <= 100))
+        && (!('assignedCourierId' in data) || isValidId(data.assignedCourierId))
+        && (!('courierId' in data) || isValidId(data.courierId))
+        && isValidProvider(data.paymentMethod)
+        && (!('paymentFlow' in data) || isValidPaymentFlow(data.paymentFlow))
+        && data.paymentPhone is string && data.paymentPhone.size() >= 4 && data.paymentPhone.size() <= 40
+        && data.paymentStatus is string && data.paymentStatus in ['awaiting_provider', 'pending', 'pending_confirmation', 'paid', 'confirmed', 'failed', 'refunded']
+        && data.paymentTxRef is string && data.paymentTxRef.size() >= 4 && data.paymentTxRef.size() <= 80
+        && (!('paymentMode' in data) || (data.paymentMode is string && data.paymentMode in ['live', 'sandbox']))
+        && (!('receiptNumber' in data) || (data.receiptNumber is string && data.receiptNumber.size() <= 80))
+        && (!('manualTransferRef' in data) || (data.manualTransferRef is string && data.manualTransferRef.size() <= 120))
+        && (!('manualReceiverPhone' in data) || (data.manualReceiverPhone is string && data.manualReceiverPhone.size() <= 40))
+        && (!('checkoutBatchId' in data) || (data.checkoutBatchId is string && data.checkoutBatchId.size() <= 80))
+        && (!('prescriptionId' in data) || (data.prescriptionId is string && data.prescriptionId.size() <= 128))
+        && (!('otpVerified' in data) || data.otpVerified is bool)
+        && (!('deliveryProofNote' in data) || (data.deliveryProofNote is string && data.deliveryProofNote.size() <= 240))
+        && (!('patientLat' in data) || (data.patientLat is number && data.patientLat >= -90 && data.patientLat <= 90))
+        && (!('patientLng' in data) || (data.patientLng is number && data.patientLng >= -180 && data.patientLng <= 180))
+        && (!('patientAccuracyM' in data) || (data.patientAccuracyM is number && data.patientAccuracyM >= 0 && data.patientAccuracyM <= 100000))
+        && (!('patientLocationUpdatedAt' in data) || (data.patientLocationUpdatedAt is string && data.patientLocationUpdatedAt.size() <= 64))
+        && data.itemsCount is number && data.itemsCount >= 1 && data.itemsCount <= 200
+        && data.itemsSummary is string && data.itemsSummary.size() >= 2 && data.itemsSummary.size() <= 300
+        && data.subtotalXof is number && data.subtotalXof >= 0 && data.subtotalXof <= 200000000
+        && data.deliveryFeeXof is number && data.deliveryFeeXof >= 0 && data.deliveryFeeXof <= 500000
+        && (!('taxTotalXof' in data) || (data.taxTotalXof is number && data.taxTotalXof >= 0 && data.taxTotalXof <= 100000000))
+        && (!('taxRuleSnapshot' in data) || data.taxRuleSnapshot is map)
+        && (!('nokaCommissionXof' in data) || data.nokaCommissionXof == 0)
+        && (!('providerFeeNote' in data) || (data.providerFeeNote is string && data.providerFeeNote.size() <= 280))
+        && data.totalXof is number && data.totalXof >= 0 && data.totalXof <= 300500000
+        && (
+          data.totalXof == data.subtotalXof + data.deliveryFeeXof
+          || (('taxTotalXof' in data) && data.totalXof == data.subtotalXof + data.deliveryFeeXof + data.taxTotalXof)
+        )
+        && isValidOrderStatus(data.status)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderItem(data) {
+      return data.keys().hasAll(['medicationId', 'name', 'dosage', 'quantity', 'unitPriceXof', 'lineTotalXof'])
+        && data.keys().hasOnly(['medicationId', 'name', 'dosage', 'quantity', 'unitPriceXof', 'lineTotalXof'])
+        && isValidId(data.medicationId)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 120
+        && data.dosage is string && data.dosage.size() >= 1 && data.dosage.size() <= 60
+        && data.quantity is number && data.quantity >= 1 && data.quantity <= 200
+        && data.unitPriceXof is number && data.unitPriceXof >= 50 && data.unitPriceXof <= 2000000
+        && data.lineTotalXof is number && data.lineTotalXof == data.quantity * data.unitPriceXof;
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll([
+        'id', 'orderId', 'orderRef', 'pharmacyId', 'pharmacyOwnerId',
+        'provider', 'amountXof', 'status', 'customerPhoneMasked', 'createdAt'
+      ])
+        && data.keys().hasOnly([
+          'id', 'orderId', 'orderRef', 'pharmacyId', 'pharmacyOwnerId',
+          'provider', 'paymentFlow', 'countryCode', 'currency',
+          'nokaCommissionXof', 'manualTransferRef',
+          'amountXof', 'status', 'customerPhoneMasked', 'mode',
+          'receiptNumber', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.orderId)
+        && data.orderRef is string && data.orderRef.size() >= 4 && data.orderRef.size() <= 40
+        && isValidId(data.pharmacyId)
+        && isValidId(data.pharmacyOwnerId)
+        && isValidProvider(data.provider)
+        && (!('paymentFlow' in data) || isValidPaymentFlow(data.paymentFlow))
+        && (!('countryCode' in data) || (data.countryCode is string && data.countryCode.size() == 2))
+        && (!('currency' in data) || isValidCurrency(data.currency))
+        && (!('nokaCommissionXof' in data) || data.nokaCommissionXof == 0)
+        && (!('manualTransferRef' in data) || (data.manualTransferRef is string && data.manualTransferRef.size() <= 120))
+        && data.amountXof is number && data.amountXof >= 0 && data.amountXof <= 300500000
+        && data.status is string && data.status in ['awaiting_provider', 'pending', 'pending_confirmation', 'completed', 'confirmed', 'failed', 'refunded']
+        && data.customerPhoneMasked is string && data.customerPhoneMasked.size() >= 4 && data.customerPhoneMasked.size() <= 40
+        && (!('mode' in data) || (data.mode is string && data.mode in ['live', 'sandbox']))
+        && (!('receiptNumber' in data) || (data.receiptNumber is string && data.receiptNumber.size() <= 80))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLiveLocation(data) {
+      return data.keys().hasAll([
+        'userId', 'role', 'displayLabel', 'city', 'lat', 'lng',
+        'mapX', 'mapY', 'accuracyM', 'isSharing', 'updatedAt'
+      ])
+        && data.keys().hasOnly([
+          'userId', 'role', 'displayLabel', 'city', 'lat', 'lng',
+          'mapX', 'mapY', 'accuracyM', 'isSharing', 'pharmacyId', 'orderRef', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.role is string && data.role in ['patient', 'pharmacist', 'courier']
+        && data.displayLabel is string && data.displayLabel.size() >= 2 && data.displayLabel.size() <= 80
+        && isValidCity(data.city)
+        && data.lat is number && data.lat >= -90 && data.lat <= 90
+        && data.lng is number && data.lng >= -180 && data.lng <= 180
+        && data.mapX is number && data.mapX >= 0 && data.mapX <= 100
+        && data.mapY is number && data.mapY >= 0 && data.mapY <= 100
+        && data.accuracyM is number && data.accuracyM >= 0 && data.accuracyM <= 100000
+        && data.isSharing is bool
+        && (!('pharmacyId' in data) || (data.pharmacyId is string && data.pharmacyId.size() <= 128))
+        && (!('orderRef' in data) || (data.orderRef is string && data.orderRef.size() <= 40))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrescription(data) {
+      return data.keys().hasAll([
+        'id', 'reference', 'patientId', 'patientName', 'pharmacyId',
+        'pharmacyOwnerId', 'pharmacyName', 'fileName', 'mimeType',
+        'medicationNames', 'status', 'createdAt', 'updatedAt'
+      ])
+        && data.keys().hasOnly([
+          'id', 'reference', 'patientId', 'patientName', 'pharmacyId',
+          'pharmacyOwnerId', 'pharmacyName', 'fileName', 'mimeType',
+          'storagePath', 'filePreviewDataUrl', 'medicationNames', 'notes', 'status',
+          'reviewedBy', 'reviewNote', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.reference is string && data.reference.size() >= 4 && data.reference.size() <= 40
+        && isValidId(data.patientId)
+        && data.patientName is string && data.patientName.size() >= 2 && data.patientName.size() <= 120
+        && isValidId(data.pharmacyId)
+        && isValidId(data.pharmacyOwnerId)
+        && data.pharmacyName is string && data.pharmacyName.size() >= 2 && data.pharmacyName.size() <= 120
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 160
+        && data.mimeType is string && data.mimeType in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+        && (!('storagePath' in data) || (data.storagePath is string && data.storagePath.size() <= 300 && data.storagePath.matches('^prescriptions/.*')))
+        && (!('filePreviewDataUrl' in data) || (data.filePreviewDataUrl is string && data.filePreviewDataUrl.size() <= 260000))
+        && data.medicationNames is string && data.medicationNames.size() >= 2 && data.medicationNames.size() <= 280
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 300))
+        && data.status is string && data.status in ['pending', 'approved', 'rejected']
+        && (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 120))
+        && (!('reviewNote' in data) || (data.reviewNote is string && data.reviewNote.size() <= 300))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStockMovement(data) {
+      return data.keys().hasAll([
+        'id', 'pharmacyId', 'pharmacyOwnerId', 'medicationId', 'medicationName',
+        'batchNumber', 'type', 'quantityDelta', 'newQty', 'actorName', 'reason', 'createdAt'
+      ])
+        && data.keys().hasOnly([
+          'id', 'pharmacyId', 'pharmacyOwnerId', 'medicationId', 'medicationName',
+          'batchNumber', 'type', 'quantityDelta', 'newQty', 'actorName', 'reason', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.pharmacyId)
+        && isValidId(data.pharmacyOwnerId)
+        && isValidId(data.medicationId)
+        && data.medicationName is string && data.medicationName.size() >= 2 && data.medicationName.size() <= 120
+        && data.batchNumber is string && data.batchNumber.size() >= 1 && data.batchNumber.size() <= 40
+        && data.type is string && data.type in ['in', 'out', 'sale', 'adjustment', 'expired_block']
+        && data.quantityDelta is number
+        && data.newQty is number && data.newQty >= 0
+        && data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 120
+        && data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 200
+        && data.createdAt is timestamp;
+    }
+
+    function isValidEmployee(data) {
+      return data.keys().hasAll([
+        'id', 'pharmacyId', 'pharmacyOwnerId', 'fullName', 'roleTitle', 'email', 'active', 'createdAt'
+      ])
+        && data.keys().hasOnly([
+          'id', 'pharmacyId', 'pharmacyOwnerId', 'fullName', 'roleTitle', 'email', 'active', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.pharmacyId)
+        && isValidId(data.pharmacyOwnerId)
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && data.roleTitle is string && data.roleTitle in ['Pharmacien adjoint', 'Préparateur', 'Caissier', 'Livreur']
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.active is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'recipientId', 'title', 'body', 'category', 'read', 'createdAt'])
+        && data.keys().hasOnly(['id', 'recipientId', 'title', 'body', 'category', 'read', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.recipientId)
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 120
+        && data.body is string && data.body.size() >= 2 && data.body.size() <= 300
+        && data.category is string && data.category in ['order', 'prescription', 'stock', 'subscription', 'system']
+        && data.read is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'actorId', 'actorName', 'action', 'targetType', 'targetId', 'createdAt'])
+        && data.keys().hasOnly(['id', 'actorId', 'actorName', 'action', 'targetType', 'targetId', 'detail', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.actorId)
+        && data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 120
+        && data.action is string && data.action.size() >= 2 && data.action.size() <= 120
+        && data.targetType is string && data.targetType.size() >= 2 && data.targetType.size() <= 60
+        && data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128
+        && (!('detail' in data) || (data.detail is string && data.detail.size() <= 240))
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReport(data) {
+      return data.keys().hasAll(['id', 'reporterId', 'subject', 'description', 'status', 'createdAt'])
+        && data.keys().hasOnly(['id', 'reporterId', 'subject', 'description', 'status', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.reporterId)
+        && data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 120
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 500
+        && data.status is string && data.status in ['open', 'resolved']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSubscriptionPlan(data) {
+      return data.keys().hasAll([
+        'id', 'name', 'description', 'monthlyPriceXof', 'annualPriceXof',
+        'currency', 'maxMedications', 'maxEmployees', 'maxBranches',
+        'commissionPercent', 'features', 'active', 'highlighted', 'sortOrder', 'updatedAt'
+      ])
+        && data.keys().hasOnly([
+          'id', 'name', 'description', 'monthlyPriceXof', 'annualPriceXof',
+          'currency', 'maxMedications', 'maxEmployees', 'maxBranches',
+          'commissionPercent', 'features', 'badgeLabel', 'active', 'highlighted',
+          'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id) && data.id.size() <= 48
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.description is string && data.description.size() <= 280
+        && data.monthlyPriceXof is number && data.monthlyPriceXof >= 0 && data.monthlyPriceXof <= 50000000
+        && data.annualPriceXof is number && data.annualPriceXof >= 0 && data.annualPriceXof <= 500000000
+        && data.currency is string && data.currency in ['XOF', 'XAF', 'KES', 'CDF', 'EUR', 'USD']
+        && data.maxMedications is number && data.maxMedications >= 0 && data.maxMedications <= 1000000
+        && data.maxEmployees is number && data.maxEmployees >= 0 && data.maxEmployees <= 10000
+        && data.maxBranches is number && data.maxBranches >= 0 && data.maxBranches <= 1000
+        && data.commissionPercent is number && data.commissionPercent >= 0 && data.commissionPercent <= 50
+        && data.features is list && data.features.size() <= 15
+        && (!('badgeLabel' in data) || (data.badgeLabel is string && data.badgeLabel.size() <= 32))
+        && data.active is bool
+        && data.highlighted is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 999
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppSettings(data) {
+      return data.keys().hasAll([
+        'id', 'appName', 'supportEmail', 'supportPhone', 'defaultCurrency',
+        'defaultTrialDays', 'maintenanceMode', 'registrationsOpen', 'defaultPlanId', 'updatedAt'
+      ])
+        && data.keys().hasOnly([
+          'id', 'appName', 'supportEmail', 'supportPhone', 'defaultCurrency',
+          'defaultTrialDays', 'maintenanceMode', 'maintenanceMessage',
+          'registrationsOpen', 'defaultPlanId',
+          'disabledProviders', 'zeroCommissionEnforced', 'providerFeeDisclaimer',
+          'latestVersion', 'minRequiredVersion', 'forceUpdate', 'updateReleaseNotes', 'updateStoreUrl',
+          'updatedAt'
+        ])
+        && data.id == 'global'
+        && data.appName is string && data.appName.size() >= 2 && data.appName.size() <= 80
+        && data.supportEmail is string && data.supportEmail.size() <= 160
+        && data.supportPhone is string && data.supportPhone.size() <= 40
+        && data.defaultCurrency is string && data.defaultCurrency in ['XOF', 'XAF', 'KES', 'CDF', 'EUR', 'USD']
+        && data.defaultTrialDays is number && data.defaultTrialDays >= 0 && data.defaultTrialDays <= 365
+        && data.maintenanceMode is bool
+        && (!('maintenanceMessage' in data) || (data.maintenanceMessage is string && data.maintenanceMessage.size() <= 240))
+        && data.registrationsOpen is bool
+        && isValidId(data.defaultPlanId) && data.defaultPlanId.size() <= 48
+        && (!('disabledProviders' in data) || (data.disabledProviders is list && data.disabledProviders.size() <= 12))
+        && (!('zeroCommissionEnforced' in data) || data.zeroCommissionEnforced is bool)
+        && (!('providerFeeDisclaimer' in data) || (data.providerFeeDisclaimer is string && data.providerFeeDisclaimer.size() <= 320))
+        && (!('latestVersion' in data) || (data.latestVersion is string && data.latestVersion.size() <= 32 && (data.latestVersion == '' || data.latestVersion.matches('^[0-9]+\\.[0-9]+\\.[0-9]+([\\-+][0-9A-Za-z.\\-]+)?$'))))
+        && (!('minRequiredVersion' in data) || (data.minRequiredVersion is string && data.minRequiredVersion.size() <= 32 && (data.minRequiredVersion == '' || data.minRequiredVersion.matches('^[0-9]+\\.[0-9]+\\.[0-9]+([\\-+][0-9A-Za-z.\\-]+)?$'))))
+        && (!('forceUpdate' in data) || data.forceUpdate is bool)
+        && (!('updateReleaseNotes' in data) || (data.updateReleaseNotes is string && data.updateReleaseNotes.size() <= 320))
+        && (!('updateStoreUrl' in data) || (data.updateStoreUrl is string && data.updateStoreUrl.size() <= 240 && (data.updateStoreUrl == '' || data.updateStoreUrl.matches('^https://.*'))))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminPaymentMethod(data) {
+      return data.keys().hasAll([
+        'id', 'label', 'providerType', 'phone', 'accountName', 'active', 'sortOrder', 'createdAt', 'updatedAt'
+      ])
+        && data.keys().hasOnly([
+          'id', 'label', 'providerType', 'phone', 'accountName', 'instructions',
+          'active', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.label is string && data.label.size() >= 2 && data.label.size() <= 80
+        && data.providerType is string && data.providerType in [
+          'mtn_momo', 'moov_money', 'orange_money', 'wave', 'mpesa', 'airtel_money', 'other'
+        ]
+        && data.phone is string && data.phone.size() >= 4 && data.phone.size() <= 40
+        && data.accountName is string && data.accountName.size() >= 2 && data.accountName.size() <= 120
+        && (!('instructions' in data) || (data.instructions is string && data.instructions.size() <= 300))
+        && data.active is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 999
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSubscriptionRequest(data) {
+      return data.keys().hasAll([
+        'id', 'reference', 'requesterUid', 'requesterName', 'pharmacyId', 'pharmacyName',
+        'planId', 'planName', 'billingCycle', 'periodDays', 'amountXof', 'currency',
+        'paymentMethodId', 'paymentMethodLabel', 'paymentMethodPhone', 'senderPhone',
+        'proofDataUrl', 'proofFileName', 'status', 'createdAt', 'updatedAt'
+      ])
+        && data.keys().hasOnly([
+          'id', 'reference', 'requesterUid', 'requesterName', 'requesterEmail',
+          'pharmacyId', 'pharmacyName', 'planId', 'planName', 'billingCycle',
+          'periodDays', 'amountXof', 'currency', 'paymentMethodId', 'paymentMethodLabel',
+          'paymentMethodPhone', 'senderPhone', 'transferRef', 'note',
+          'proofDataUrl', 'proofFileName', 'status', 'adminNote', 'reviewedBy',
+          'approvedEndsAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.reference is string && data.reference.size() >= 4 && data.reference.size() <= 60
+        && isValidId(data.requesterUid)
+        && data.requesterName is string && data.requesterName.size() >= 1 && data.requesterName.size() <= 120
+        && (!('requesterEmail' in data) || (data.requesterEmail is string && data.requesterEmail.size() <= 160))
+        && isValidId(data.pharmacyId)
+        && data.pharmacyName is string && data.pharmacyName.size() >= 1 && data.pharmacyName.size() <= 120
+        && isValidId(data.planId) && data.planId.size() <= 48
+        && data.planName is string && data.planName.size() >= 1 && data.planName.size() <= 80
+        && data.billingCycle is string && data.billingCycle in ['monthly', 'annual']
+        && data.periodDays is number && data.periodDays >= 1 && data.periodDays <= 400
+        && data.amountXof is number && data.amountXof >= 0 && data.amountXof <= 500000000
+        && data.currency is string && data.currency in ['XOF', 'XAF', 'KES', 'CDF', 'EUR', 'USD']
+        && isValidId(data.paymentMethodId)
+        && data.paymentMethodLabel is string && data.paymentMethodLabel.size() >= 1 && data.paymentMethodLabel.size() <= 80
+        && data.paymentMethodPhone is string && data.paymentMethodPhone.size() >= 4 && data.paymentMethodPhone.size() <= 40
+        && data.senderPhone is string && data.senderPhone.size() >= 4 && data.senderPhone.size() <= 40
+        && (!('transferRef' in data) || (data.transferRef is string && data.transferRef.size() <= 120))
+        && (!('note' in data) || (data.note is string && data.note.size() <= 300))
+        && data.proofDataUrl is string && data.proofDataUrl.size() >= 20 && data.proofDataUrl.size() <= 260000
+        && (data.proofDataUrl.matches('^data:image/(jpeg|png|webp);base64,.*') || data.proofDataUrl.matches('^https://.*'))
+        && data.proofFileName is string && data.proofFileName.size() >= 1 && data.proofFileName.size() <= 160
+        && data.status is string && data.status in ['pending', 'approved', 'rejected']
+        && (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 300))
+        && (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 120))
+        && (!('approvedEndsAt' in data) || (data.approvedEndsAt is string && data.approvedEndsAt.size() <= 64))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 0. Trusted Admins Registry (read self only; server-provisioned)
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list, write: if false;
+    }
+
+    // 1. Private User Profiles (PII strictly owner-only or Admin)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(userId)
+        && (request.auth.uid == userId || isAdmin())
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'phone', 'city', 'preferredPharmacyId', 'updatedAt'])
+        );
+      allow delete: if false;
+    }
+
+    // 2. Public Non-PII Pharmacy Storefronts
+    match /pharmacies/{pharmacyId} {
+      allow get: if isValidId(pharmacyId);
+      allow list: if resource.data.verified is bool;
+      allow create: if isVerified()
+        && isValidId(pharmacyId)
+        && isValidPharmacy(incoming())
+        && incoming().id == pharmacyId
+        && incoming().ownerId == request.auth.uid
+        && incoming().verified == false
+        && (!('merchantVerified' in incoming()) || incoming().merchantVerified == false)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(pharmacyId)
+        && isValidPharmacy(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            existing().ownerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'city', 'district', 'address', 'phoneBusiness', 'hours',
+              'isOnDuty', 'isOpenNow', 'statusChangedAt',
+              'deliveryFeeXof', 'deliveryTimeMin', 'deliveryRadiusKm',
+              'lat', 'lng', 'mapX', 'mapY',
+              'countryCode', 'currency',
+              'enabledPaymentMethods', 'paymentConfig', 'taxConfig',
+              'subscriptionStatus', 'subscriptionCycle', 'subscriptionEndsAt',
+              'lastSubscriptionTxId', 'lastSubscriptionPaidAt',
+              'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerified() && isValidId(pharmacyId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // 3. Public Non-PII Medications & Live Stock
+    match /medications/{medId} {
+      allow get: if isValidId(medId);
+      allow list: if resource.data.stockQty >= 0;
+      allow create: if isVerified()
+        && isValidId(medId)
+        && isValidMedication(incoming())
+        && incoming().id == medId
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/pharmacies/$(incoming().pharmacyId))
+        && get(/databases/$(database)/documents/pharmacies/$(incoming().pharmacyId)).data.ownerId == request.auth.uid;
+      allow update: if isVerified()
+        && isValidId(medId)
+        && isValidMedication(incoming())
+        && (existing().ownerId == request.auth.uid || isAdmin())
+        && incoming().id == existing().id
+        && incoming().pharmacyId == existing().pharmacyId
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'genericName', 'category', 'dosage', 'form', 'priceXof',
+          'stockQty', 'lowStockThreshold', 'batchNumber', 'expiryDate',
+          'requiresPrescription', 'taxExempt', 'taxCategory',
+          'description', 'barcode', 'photoDataUrl', 'blockedExpired', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(medId) && (existing().ownerId == request.auth.uid || isAdmin());
+    }
+
+    // 4. Orders (PII isolated to patient, pharmacy owner, assigned courier, or admin)
+    match /orders/{orderId} {
+      allow get: if isSignedIn()
+        && isValidId(orderId)
+        && (
+          existing().patientId == request.auth.uid
+          || existing().pharmacyOwnerId == request.auth.uid
+          || existing().assignedCourierId == request.auth.uid
+          || existing().courierId == request.auth.uid
+          || isAdmin()
+        );
+      allow list: if isSignedIn()
+        && (
+          resource.data.patientId == request.auth.uid
+          || resource.data.pharmacyOwnerId == request.auth.uid
+          || resource.data.assignedCourierId == request.auth.uid
+          || resource.data.courierId == request.auth.uid
+          || isAdmin()
+        );
+      allow create: if isVerified()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().id == orderId
+        && incoming().patientId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().paymentStatus in ['awaiting_provider', 'pending', 'pending_confirmation']
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/pharmacies/$(incoming().pharmacyId))
+        && get(/databases/$(database)/documents/pharmacies/$(incoming().pharmacyId)).data.ownerId == incoming().pharmacyOwnerId;
+      allow update: if isVerified()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && (isAdmin() || !(existing().status in ['delivered', 'cancelled']))
+        && incoming().id == existing().id
+        && incoming().patientId == existing().patientId
+        && incoming().pharmacyId == existing().pharmacyId
+        && incoming().pharmacyOwnerId == existing().pharmacyOwnerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (existing().pharmacyOwnerId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'courierName', 'assignedCourierId', 'courierId', 'otpVerified', 'deliveryProofNote', 'updatedAt'
+            ]))
+          || ((existing().assignedCourierId == request.auth.uid || existing().courierId == request.auth.uid)
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'otpVerified', 'deliveryProofNote', 'updatedAt'
+            ]))
+          || (existing().patientId == request.auth.uid
+            && existing().status == 'pending'
+            && incoming().status == 'cancelled'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+          || (existing().patientId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'patientLat', 'patientLng', 'patientAccuracyM', 'patientLocationUpdatedAt', 'updatedAt'
+            ]))
+        );
+      allow delete: if false;
+
+      match /items/{itemId} {
+        allow get: if isSignedIn()
+          && isValidId(orderId)
+          && isValidId(itemId)
+          && (
+            get(/databases/$(database)/documents/orders/$(orderId)).data.patientId == request.auth.uid
+            || get(/databases/$(database)/documents/orders/$(orderId)).data.pharmacyOwnerId == request.auth.uid
+            || isAdmin()
+          );
+        allow list: if isSignedIn()
+          && (
+            get(/databases/$(database)/documents/orders/$(orderId)).data.patientId == request.auth.uid
+            || get(/databases/$(database)/documents/orders/$(orderId)).data.pharmacyOwnerId == request.auth.uid
+            || isAdmin()
+          );
+        allow create: if isVerified()
+          && isValidId(orderId)
+          && isValidId(itemId)
+          && isValidOrderItem(incoming())
+          && existsAfter(/databases/$(database)/documents/orders/$(orderId))
+          && getAfter(/databases/$(database)/documents/orders/$(orderId)).data.patientId == request.auth.uid;
+        allow update, delete: if false;
+      }
+    }
+
+    // 5. Mobile Money Transactions (Pharmacy Owner or Admin only)
+    match /transactions/{txId} {
+      allow get: if isSignedIn()
+        && isValidId(txId)
+        && (existing().pharmacyOwnerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn()
+        && (resource.data.pharmacyOwnerId == request.auth.uid || isAdmin());
+      allow create: if isVerified()
+        && isValidId(txId)
+        && isValidTransaction(incoming())
+        && incoming().id == txId
+        && incoming().status in ['awaiting_provider', 'pending', 'pending_confirmation']
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/pharmacies/$(incoming().pharmacyId))
+        && (
+          incoming().pharmacyOwnerId == request.auth.uid
+          || (
+            existsAfter(/databases/$(database)/documents/orders/$(incoming().orderId))
+            && getAfter(/databases/$(database)/documents/orders/$(incoming().orderId)).data.patientId == request.auth.uid
+            && getAfter(/databases/$(database)/documents/orders/$(incoming().orderId)).data.pharmacyOwnerId == incoming().pharmacyOwnerId
+          )
+        );
+      allow update, delete: if false;
+    }
+
+    // 6. Opt-in Real-Time GPS Locations (no email/phone/home address PII)
+    match /liveLocations/{userId} {
+      allow get: if isValidId(userId) && (
+        existing().isSharing == true
+        || (isSignedIn() && request.auth.uid == userId)
+        || isAdmin()
+      );
+      allow list: if resource.data.isSharing == true;
+      allow create: if isVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidLiveLocation(incoming())
+        && incoming().userId == request.auth.uid
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidLiveLocation(incoming())
+        && incoming().userId == existing().userId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'role', 'displayLabel', 'city', 'lat', 'lng', 'mapX', 'mapY',
+          'accuracyM', 'isSharing', 'pharmacyId', 'orderRef', 'updatedAt'
+        ]);
+      allow delete: if isVerified() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    // 7. Private Prescriptions (strictly patient, authorized pharmacy owner, or admin)
+    match /prescriptions/{rxId} {
+      allow get: if isSignedIn()
+        && isValidId(rxId)
+        && (
+          existing().patientId == request.auth.uid
+          || existing().pharmacyOwnerId == request.auth.uid
+          || isAdmin()
+        );
+      allow list: if isSignedIn()
+        && (
+          resource.data.patientId == request.auth.uid
+          || resource.data.pharmacyOwnerId == request.auth.uid
+          || isAdmin()
+        );
+      allow create: if isVerified()
+        && isValidId(rxId)
+        && isValidPrescription(incoming())
+        && incoming().id == rxId
+        && incoming().patientId == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/pharmacies/$(incoming().pharmacyId))
+        && get(/databases/$(database)/documents/pharmacies/$(incoming().pharmacyId)).data.ownerId == incoming().pharmacyOwnerId;
+      allow update: if isVerified()
+        && isValidId(rxId)
+        && isValidPrescription(incoming())
+        && incoming().id == existing().id
+        && incoming().patientId == existing().patientId
+        && incoming().pharmacyId == existing().pharmacyId
+        && incoming().pharmacyOwnerId == existing().pharmacyOwnerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && existing().status == 'pending'
+        && (existing().pharmacyOwnerId == request.auth.uid || isAdmin())
+        && incoming().status in ['approved', 'rejected']
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewNote', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // 8. Patient Favorites (owner-only subcollection)
+    match /favorites/{userId}/items/{medId} {
+      allow get: if isSignedIn() && isValidId(userId) && isValidId(medId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow create: if isVerified() && isValidId(userId) && isValidId(medId) && request.auth.uid == userId
+        && incoming().keys().hasAll(['medicationId', 'createdAt'])
+        && incoming().keys().hasOnly(['medicationId', 'createdAt'])
+        && incoming().medicationId == medId
+        && incoming().createdAt == request.time;
+      allow delete: if isVerified() && isValidId(userId) && isValidId(medId) && request.auth.uid == userId;
+      allow update: if false;
+    }
+
+    // 9. Stock Movement Audit Ledger (pharmacy owner only, immutable)
+    match /stockMovements/{movId} {
+      allow get: if isSignedIn() && isValidId(movId) && (existing().pharmacyOwnerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.pharmacyOwnerId == request.auth.uid || isAdmin());
+      allow create: if isVerified()
+        && isValidId(movId)
+        && isValidStockMovement(incoming())
+        && incoming().id == movId
+        && incoming().pharmacyOwnerId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // 10. Pharmacy Employees (strictly isolated per pharmacy owner)
+    match /employees/{empId} {
+      allow get: if isSignedIn() && isValidId(empId) && (existing().pharmacyOwnerId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.pharmacyOwnerId == request.auth.uid || isAdmin());
+      allow create: if isVerified()
+        && isValidId(empId)
+        && isValidEmployee(incoming())
+        && incoming().id == empId
+        && incoming().pharmacyOwnerId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isVerified()
+        && isValidId(empId)
+        && isValidEmployee(incoming())
+        && (existing().pharmacyOwnerId == request.auth.uid || isAdmin())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'roleTitle', 'email', 'active']);
+      allow delete: if isVerified() && isValidId(empId) && (existing().pharmacyOwnerId == request.auth.uid || isAdmin());
+    }
+
+    // 11. User-Scoped Notifications
+    match /notifications/{notifId} {
+      allow get: if isSignedIn() && isValidId(notifId) && existing().recipientId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.recipientId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(notifId)
+        && isValidNotification(incoming())
+        && incoming().id == notifId
+        && incoming().createdAt == request.time
+        && (
+          isAdmin()
+          || incoming().recipientId == request.auth.uid
+          || incoming().category in ['order', 'prescription']
+        );
+      allow update: if isVerified()
+        && isValidId(notifId)
+        && existing().recipientId == request.auth.uid
+        && isValidNotification(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      allow delete: if isVerified() && isValidId(notifId) && existing().recipientId == request.auth.uid;
+    }
+
+    // 12. Immutable Sensitive Actions Audit Logs (Admin read, verified append)
+    match /auditLogs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isVerified()
+        && isValidId(logId)
+        && isValidAuditLog(incoming())
+        && incoming().id == logId
+        && incoming().actorId == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // 13. Reports / Signalements
+    match /reports/{reportId} {
+      allow get, list: if isAdmin();
+      allow create: if isVerified()
+        && isValidId(reportId)
+        && isValidReport(incoming())
+        && incoming().id == reportId
+        && incoming().reporterId == request.auth.uid
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(reportId)
+        && isValidReport(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if false;
+    }
+
+    // 14. Subscription Plans (public pricing catalog, Admin-only management)
+    match /subscriptionPlans/{planId} {
+      allow get, list: if true;
+      allow create: if isAdmin()
+        && isValidId(planId)
+        && isValidSubscriptionPlan(incoming())
+        && incoming().id == planId
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(planId)
+        && isValidSubscriptionPlan(incoming())
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(planId);
+    }
+
+    // 15. Global App Settings (public non-PII storefront/maintenance config, Admin-only writes)
+    match /appSettings/{settingId} {
+      allow get: if settingId == 'global';
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && settingId == 'global'
+        && isValidAppSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // 16. Multi-Country Configurations (public read, Admin-only write)
+    match /countryConfigs/{countryCode} {
+      allow get, list: if true;
+      allow create, update: if isAdmin()
+        && countryCode.matches('^[A-Z]{2}$')
+        && incoming().code == countryCode
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && countryCode.matches('^[A-Z]{2}$');
+    }
+
+    // 17. Admin Subscription Payment Methods (public read for subscribers, Admin-only CRUD)
+    match /adminPaymentMethods/{methodId} {
+      allow get, list: if true;
+      allow create: if isAdmin()
+        && isValidId(methodId)
+        && isValidAdminPaymentMethod(incoming())
+        && incoming().id == methodId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(methodId)
+        && isValidAdminPaymentMethod(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'label', 'providerType', 'phone', 'accountName', 'instructions', 'active', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(methodId);
+    }
+
+    // 18. Subscription Payment Proof Requests (strictly requester or Admin)
+    match /subscriptionRequests/{reqId} {
+      allow get: if isSignedIn()
+        && isValidId(reqId)
+        && (existing().requesterUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn()
+        && (resource.data.requesterUid == request.auth.uid || isAdmin());
+      allow create: if isVerified()
+        && isValidId(reqId)
+        && isValidSubscriptionRequest(incoming())
+        && incoming().id == reqId
+        && incoming().requesterUid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(reqId)
+        && isValidSubscriptionRequest(incoming())
+        && incoming().id == existing().id
+        && incoming().requesterUid == existing().requesterUid
+        && incoming().pharmacyId == existing().pharmacyId
+        && incoming().planId == existing().planId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && existing().status == 'pending'
+        && incoming().status in ['approved', 'rejected']
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'adminNote', 'reviewedBy', 'approvedEndsAt', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+  }
+}
