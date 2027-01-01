@@ -376,7 +376,7 @@ export function PatientDiscoverView({
           </div>
         </div>
 
-        {/* Clean 3-step ordering guide */}
+        {/* Simple search guide */}
         <div className="grid grid-cols-1 divide-y divide-[#E3EAE6] border-t border-[#E3EAE6] bg-[#F8FAF9] sm:grid-cols-3 sm:divide-x sm:divide-y-0 dark:divide-[#1B3431] dark:border-[#1B3431] dark:bg-[#091514]">
           <div className="flex items-start gap-3 px-5 py-3.5">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#052E2B] text-xs font-bold tabular-nums text-[#D9F976] dark:bg-[#D9F976] dark:text-[#052E2B]">
@@ -935,88 +935,7 @@ export function PatientDiscoverView({
         )}
       </section>
 
-      {/* 4. Helpful Extras — Prescriptions, Delivery & Assistance */}
-      <section className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-2">
-        <article className="flex min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#E3EAE6] bg-white dark:border-[#1B3431] dark:bg-[#0D1E1C]">
-          <div className="aspect-[16/9] overflow-hidden bg-[#EAF1EE] dark:bg-[#132926]">
-            <ResilientImage
-              src={IMAGES.prescriptionMobile}
-              alt="Patient prenant en photo une ordonnance médicale avec son téléphone"
-              className="h-full w-full object-cover object-center"
-              fallbackLabel="Ordonnance"
-            />
-          </div>
-          <div className="flex flex-1 flex-col p-5">
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D5C46] dark:text-[#D9F976]">
-              <FileText className="h-4 w-4" />
-              Ordonnance médicale
-            </p>
-            <h3 className="mt-1.5 text-lg font-bold text-[#0E2421] dark:text-[#ECF4F2]">
-              Envoyez votre ordonnance en photo
-            </h3>
-            <p className="mt-1 text-sm leading-relaxed text-[#526B66] dark:text-[#96B3AD]">
-              Prenez une photo claire de votre ordonnance. Seule la pharmacie choisie la consulte pour préparer votre commande.
-            </p>
-            <div className="mt-auto flex flex-wrap gap-2.5 pt-4">
-              <button
-                type="button"
-                onClick={onOpenPrescriptions}
-                className="min-h-[44px] cursor-pointer rounded-xl bg-[#052E2B] px-5 text-sm font-bold text-[#D9F976] transition hover:bg-[#0B3F3B] dark:bg-[#D9F976] dark:text-[#052E2B]"
-              >
-                Envoyer une ordonnance
-              </button>
-              <button
-                type="button"
-                onClick={onOpenCareTools}
-                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#DCE5E1] px-4 text-sm font-semibold text-[#0E2421] hover:border-[#052E2B] dark:border-[#21403C] dark:text-[#ECF4F2]"
-              >
-                <AlarmClock className="h-4 w-4" />
-                Rappels &amp; Urgences
-              </button>
-            </div>
-          </div>
-        </article>
-
-        <article className="flex min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#E3EAE6] bg-white dark:border-[#1B3431] dark:bg-[#0D1E1C]">
-          <div className="aspect-[16/9] overflow-hidden bg-[#EAF1EE] dark:bg-[#132926]">
-            <ResilientImage
-              src={IMAGES.deliveryCourier}
-              alt="Livreur remettant une commande de pharmacie à domicile"
-              className="h-full w-full object-cover object-center"
-              fallbackLabel="Livraison et aide"
-            />
-          </div>
-          <div className="flex flex-1 flex-col p-5">
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0D5C46] dark:text-[#D9F976]">
-              <Truck className="h-4 w-4" />
-              Livraison &amp; accompagnement
-            </p>
-            <h3 className="mt-1.5 text-lg font-bold text-[#0E2421] dark:text-[#ECF4F2]">
-              Payez à la livraison ou par mobile
-            </h3>
-            <p className="mt-1 text-sm leading-relaxed text-[#526B66] dark:text-[#96B3AD]">
-              Choisissez la livraison chez vous ou le retrait gratuit. Un doute sur un médicament ? Posez votre question avant de commander.
-            </p>
-            <div className="mt-auto flex flex-wrap gap-2.5 pt-4">
-              <button
-                type="button"
-                onClick={onOpenAssistant}
-                className="min-h-[44px] cursor-pointer rounded-xl bg-[#D9F976] px-5 text-sm font-bold text-[#052E2B] transition hover:bg-[#CCF25A]"
-              >
-                Poser une question
-              </button>
-              <button
-                type="button"
-                onClick={onOpenPharmacistDashboard}
-                className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#DCE5E1] px-4 text-sm font-semibold text-[#0E2421] hover:border-[#052E2B] dark:border-[#21403C] dark:text-[#ECF4F2]"
-              >
-                <Building2 className="h-4 w-4" />
-                Je suis pharmacien
-              </button>
-            </div>
-          </div>
-        </article>
-      </section>
+      
     </div>
   );
 }
