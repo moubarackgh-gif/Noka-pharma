@@ -1,0 +1,18 @@
+name = "noka-pharma"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "noka-pharma-data"
+database_id = "b3077930-cf0c-401b-ad30-6a0ae6013029"
+migrations_dir = "cloudflare/migrations"
+
+[observability]
+enabled = true
