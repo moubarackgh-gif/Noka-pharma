@@ -75,8 +75,8 @@ interface AppShellProps {
 
 const VIEW_META: Record<AppView, { title: string; subtitle: string }> = {
   discover: {
-    title: 'Commander des médicaments',
-    subtitle: 'Cherchez, ajoutez au panier et recevez chez vous',
+    title: 'Rechercher un médicament',
+    subtitle: 'Trouvez les pharmacies qui le proposent près de vous',
   },
   about: {
     title: 'À propos de NokaPharma',
@@ -178,22 +178,16 @@ export function AppShell({
     icon: typeof Search;
     group: 'patient' | 'pro';
   }[] = [
-    { id: 'discover', label: 'Commander', icon: Search, group: 'patient' },
+    { id: 'discover', label: 'Rechercher', icon: Search, group: 'patient' },
     { id: 'pharmacies', label: 'Pharmacies', icon: Building2, group: 'patient' },
-    { id: 'prescriptions', label: 'Ordonnances', icon: FileText, group: 'patient' },
-    { id: 'orders', label: 'Mes commandes', icon: Package, group: 'patient' },
-    { id: 'care', label: 'Rappels & Urgences', icon: AlarmClock, group: 'patient' },
-    { id: 'assistant', label: 'Aide & conseils', icon: Bot, group: 'patient' },
     { id: 'dashboard', label: 'Pharmacien', icon: LayoutDashboard, group: 'pro' },
     { id: 'courier', label: 'Livreur', icon: Truck, group: 'pro' },
     ...(isAdmin ? [{ id: 'admin' as AppView, label: 'Administration', icon: ShieldCheck, group: 'pro' as const }] : []),
   ];
 
   const mobileTabs: { id: AppView | 'menu'; label: string; icon: typeof Search }[] = [
-    { id: 'discover', label: 'Commander', icon: Search },
+    { id: 'discover', label: 'Rechercher', icon: Search },
     { id: 'pharmacies', label: 'Pharmacies', icon: Building2 },
-    { id: 'prescriptions', label: 'Ordonn.', icon: FileText },
-    { id: 'orders', label: 'Commandes', icon: Package },
     { id: 'menu', label: 'Menu', icon: Menu },
   ];
 
