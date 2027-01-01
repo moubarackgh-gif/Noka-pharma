@@ -267,12 +267,12 @@ export function PatientDiscoverView({
               {seoBanner ? seoBanner.eyebrow : `Pharmacies près de vous · ${selectedCity}`}
             </p>
             <h2 className="mt-2 text-[26px] font-bold leading-[1.15] tracking-tight text-[#0E2421] sm:text-4xl dark:text-[#ECF4F2]">
-              {seoBanner ? seoBanner.title : 'Commandez vos médicaments en toute simplicité.'}
+              {seoBanner ? seoBanner.title : 'Trouvez votre médicament près de vous.'}
             </h2>
             <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[#4C6460] sm:text-[15px] dark:text-[#A4C1BB]">
               {seoBanner
                 ? seoBanner.description
-                : 'Tapez le nom d’un médicament, choisissez votre pharmacie et commandez en livraison chez vous ou en retrait au comptoir.'}
+                : 'Recherchez un médicament, consultez les pharmacies qui le proposent et contactez directement l’officine pour confirmer sa disponibilité.'}
             </p>
 
             {/* Primary Search Box */}
@@ -362,15 +362,15 @@ export function PatientDiscoverView({
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#052E2B]/70 via-transparent to-transparent" />
             <div className="absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-3 rounded-2xl bg-[#052E2B]/90 px-4 py-3 text-white backdrop-blur-sm">
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[#D9F976]">Vous avez une ordonnance ?</p>
-                <p className="text-[11px] text-white/85">Envoyez simplement une photo au pharmacien.</p>
+                <p className="text-xs font-bold text-[#D9F976]">Votre médicament nécessite une ordonnance ?</p>
+                <p className="text-[11px] text-white/85">Présentez votre ordonnance directement au pharmacien.</p>
               </div>
               <button
                 type="button"
                 onClick={onOpenPrescriptions}
                 className="min-h-[38px] shrink-0 cursor-pointer rounded-xl bg-[#D9F976] px-3.5 text-xs font-bold text-[#052E2B] transition hover:bg-[#CCF25A]"
               >
-                Envoyer
+                Voir les informations
               </button>
             </div>
           </div>
@@ -405,9 +405,9 @@ export function PatientDiscoverView({
               3
             </span>
             <div>
-              <p className="text-sm font-bold text-[#0E2421] dark:text-[#ECF4F2]">Recevez ou retirez</p>
+              <p className="text-sm font-bold text-[#0E2421] dark:text-[#ECF4F2]">Contactez la pharmacie</p>
               <p className="text-xs text-[#5E7470] dark:text-[#8FB0AA]">
-                Livraison à domicile ou retrait gratuit au comptoir.
+                Appelez la pharmacie pour confirmer le stock et le prix avant de vous déplacer.
               </p>
             </div>
           </div>
