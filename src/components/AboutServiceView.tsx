@@ -32,9 +32,7 @@ export function AboutServiceView({
           Trouver une pharmacie ouverte et un médicament disponible, sans commission
         </h2>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/80 sm:text-base">
-          NokaPharma est une plateforme multi-pays qui relie les patients aux officines
-          pharmaceutiques partenaires. Chaque pharmacie garde la maîtrise totale de ses prix,
-          de sa fiscalité locale, de ses moyens de paiement et de ses livraisons.
+          NokaPharma aide les utilisateurs au Bénin à rechercher un médicament, à repérer les pharmacies qui le proposent et à vérifier les informations utiles avant de se déplacer. Les pharmacies partenaires restent responsables de l’exactitude de leurs stocks et de leurs prix.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a
