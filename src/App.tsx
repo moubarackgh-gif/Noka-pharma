@@ -119,7 +119,7 @@ import { PrescriptionsView } from './components/PrescriptionsView';
 import { PricingPlansModal } from './components/PricingPlansModal';
 import { SubscriptionCheckoutPanel } from './components/SubscriptionCheckoutPanel';
 import { SystemStatusModal } from './components/SystemStatusModal';
-import { ShoppingBag, X } from 'lucide-react';
+import { LocateFixed, MapPin, ShoppingBag, X } from 'lucide-react';
 import { projectLatLngToMap, useLiveLocation } from './hooks/useLiveLocation';
 
 function tsToIso(value: unknown): string {
@@ -3323,6 +3323,22 @@ export default function App() {
 
   return (
     <>
+      {(['discover', 'pharmacies'].includes(activeView) && liveLocation.myPosition.source === 'city') && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-[#041F1D]/75 px-5 py-8 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="location-required-title">
+          <div className="w-full max-w-md rounded-[28px] border border-[#DCE9E3] bg-white p-6 shadow-2xl dark:border-[#24433D] dark:bg-[#0D1E1C]">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#D9F976] text-[#052E2B]">
+              <MapPin className="h-7 w-7" />
+            </div>
+            <h2 id="location-required-title" className="mt-4 text-center text-xl font-extrabold text-[#052E2B] dark:text-white">Activez votre localisation</h2>
+            <p className="mt-2 text-center text-sm leading-relaxed text-[#5E7470] dark:text-[#A7C0BA]">NokaPharma utilise votre position pour afficher automatiquement les pharmacies, médicaments et services disponibles autour de vous. Vous n’avez pas besoin de choisir votre pays ou votre quartier.</p>
+            {liveLocation.gpsError && <p className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">{liveLocation.gpsError}</p>}
+            <button type="button" onClick={() => liveLocation.startGpsTracking({ silent: false, forceShare: false })} className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#052E2B] px-4 py-3.5 text-sm font-bold text-[#D9F976] transition hover:bg-[#0B3F3B] active:scale-[0.99]">
+              <LocateFixed className="h-4 w-4" /> Activer ma localisation
+            </button>
+            <p className="mt-3 text-center text-[11px] leading-relaxed text-[#7B8F89] dark:text-[#8FA9A2]">Votre navigateur vous demandera l’autorisation. Votre position précise n’est pas publiée aux autres utilisateurs par cette simple activation.</p>
+          </div>
+        </div>
+      )}
       <AppShell
         activeView={activeView}
         onNavigate={navigateToView}

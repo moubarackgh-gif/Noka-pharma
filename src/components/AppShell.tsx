@@ -776,175 +776,16 @@ export function AppShell({
         <main className="mx-auto w-full min-w-0 max-w-[1380px] flex-1 overflow-x-clip px-3 pb-[calc(env(safe-area-inset-bottom)+84px)] pt-3 sm:px-5 sm:pt-5 lg:px-7 lg:pb-10">
           {children}
 
-          {/* Semantic public SEO footer with real crawlable links (no private links) */}
-          <footer className="mt-10 rounded-3xl border border-[#E3EAE6] bg-white px-5 py-6 text-xs text-[#526B66] dark:border-[#1B3431] dark:bg-[#0D1E1C] dark:text-[#96B3AD]">
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              <div>
-                <BrandLogo size="sm" />
-                <p className="mt-2.5 leading-relaxed">
-                  Recherche de médicaments en pharmacie, paiements adaptés aux pays actifs et 0 %
-                  de commission NokaPharma.
-                </p>
-              </div>
-              <nav aria-label="Liens publics">
-                <p className="font-bold text-[#0E2421] dark:text-[#ECF4F2]">Plateforme</p>
-                <ul className="mt-2 space-y-1.5">
-                  <li>
-                    <a
-                      href="/"
-                      onClick={(e) => {
-                        if (!onNavigatePath || e.metaKey || e.ctrlKey) return;
-                        e.preventDefault();
-                        onNavigatePath('/');
-                      }}
-                      className="hover:text-[#0D5C46] hover:underline dark:hover:text-[#D9F976]"
-                    >
-                      Recherche médicaments
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="/pharmacies"
-                      onClick={(e) => {
-                        if (!onNavigatePath || e.metaKey || e.ctrlKey) return;
-                        e.preventDefault();
-                        onNavigatePath('/pharmacies');
-                      }}
-                      className="hover:text-[#0D5C46] hover:underline dark:hover:text-[#D9F976]"
-                    >
-                      Annuaire des pharmacies
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="/a-propos"
-                      onClick={(e) => {
-                        if (!onNavigatePath || e.metaKey || e.ctrlKey) return;
-                        e.preventDefault();
-                        onNavigatePath('/a-propos');
-                      }}
-                      className="hover:text-[#0D5C46] hover:underline dark:hover:text-[#D9F976]"
-                    >
-                      À propos de NokaPharma
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="/sante"
-                      onClick={(e) => {
-                        if (!onNavigatePath || e.metaKey || e.ctrlKey) return;
-                        e.preventDefault();
-                        onNavigatePath('/sante');
-                      }}
-                      className="hover:text-[#0D5C46] hover:underline dark:hover:text-[#D9F976]"
-                    >
-                      Urgences &amp; outils santé
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="/mentions-legales"
-                      onClick={(e) => {
-                        if (!onNavigatePath || e.metaKey || e.ctrlKey) return;
-                        e.preventDefault();
-                        onNavigatePath('/mentions-legales');
-                      }}
-                      className="hover:text-[#0D5C46] hover:underline dark:hover:text-[#D9F976]"
-                    >
-                      Mentions légales &amp; confidentialité
-                    </a>
-                  </li>
-                </ul>
-              </nav>
-              <nav aria-label="Pays disponibles">
-                <p className="font-bold text-[#0E2421] dark:text-[#ECF4F2]">
-                  Pays disponibles ({activeFooterCountries.length})
-                </p>
-                {activeFooterCountries.length === 0 ? (
-                  <p className="mt-2 text-[11px] text-[#6F8580]">
-                    Aucun pays ouvert pour le moment.
-                  </p>
-                ) : (
-                  <>
-                    <ul className="mt-2 space-y-1.5">
-                      {displayedFooterCountries.map((c) => {
-                        const path = `/pays/${getCountrySlug(c)}`;
-                        return (
-                          <li key={c.code}>
-                            <a
-                              href={path}
-                              onClick={(e) => {
-                                if (!onNavigatePath || e.metaKey || e.ctrlKey) return;
-                                e.preventDefault();
-                                onNavigatePath(path);
-                              }}
-                              className="hover:text-[#0D5C46] hover:underline dark:hover:text-[#D9F976]"
-                            >
-                              {c.name} ({c.city})
-                            </a>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    {activeFooterCountries.length > 8 && (
-                      <button
-                        type="button"
-                        onClick={() => setShowAllFooterCountries((v) => !v)}
-                        className="mt-2 font-semibold text-[#052E2B] hover:underline dark:text-[#D9F976]"
-                      >
-                        {showAllFooterCountries
-                          ? 'Réduire la liste'
-                          : `Voir les ${activeFooterCountries.length} pays`}
-                      </button>
-                    )}
-                  </>
-                )}
-              </nav>
-              <nav aria-label="Catégories de médicaments">
-                <p className="font-bold text-[#0E2421] dark:text-[#ECF4F2]">Catégories</p>
-                <ul className="mt-2 space-y-1.5">
-                  {MEDICATION_CATEGORIES.map((cat) => {
-                    const path = `/categories/${getCategorySlug(cat)}`;
-                    return (
-                      <li key={cat}>
-                        <a
-                          href={path}
-                          onClick={(e) => {
-                            if (!onNavigatePath || e.metaKey || e.ctrlKey) return;
-                            e.preventDefault();
-                            onNavigatePath(path);
-                          }}
-                          className="hover:text-[#0D5C46] hover:underline dark:hover:text-[#D9F976]"
-                        >
-                          {cat}
-                        </a>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </nav>
-            </div>
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[#EEF3F1] pt-4 text-[11px] text-[#6F8580] dark:border-[#1A312E] dark:text-[#7FA09A]">
-              <span>© {new Date().getFullYear()} NokaPharma — Commission NokaPharma : 0 %</span>
-              <span className="flex items-center gap-3">
-                <a href="/sitemap.xml" className="hover:underline">
-                  Plan du site
-                </a>
-                <a href="/robots.txt" className="hover:underline">
-                  Robots
-                </a>
-              </span>
-            </div>
-          </footer>
+ </footer>
         </main>
       </div>
 
       {/* iOS-like translucent mobile bottom tab bar */}
       <nav
-        className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#DCE5E1]/90 bg-white/92 px-1.5 pb-[max(env(safe-area-inset-bottom),8px)] pt-1.5 backdrop-blur-xl lg:hidden dark:border-[#1D3834] dark:bg-[#091514]/94"
+        className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#DCE5E1]/90 bg-white/96 px-3 pb-[max(env(safe-area-inset-bottom),10px)] pt-2 shadow-[0_-8px_28px_rgba(5,46,43,0.08)] backdrop-blur-xl lg:hidden dark:border-[#1D3834] dark:bg-[#091514]/96"
         aria-label="Navigation mobile"
       >
-        <div className="mx-auto grid max-w-lg grid-cols-5 gap-0.5 sm:gap-1">
+        <div className="mx-auto grid max-w-lg grid-cols-3 gap-1 sm:gap-2">
           {mobileTabs.map((tab) => {
             const Icon = tab.icon;
             const active = tab.id === 'menu' ? drawerOpen : activeView === tab.id;
@@ -959,7 +800,7 @@ export function AppShell({
                     handleSelect(tab.id);
                   }
                 }}
-                className={`flex min-h-[46px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-2xl px-0.5 py-1 text-[10px] font-semibold leading-tight transition active:scale-95 ${
+                className={`flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-2 text-[11px] font-bold leading-tight transition active:scale-95 ${
                   active
                     ? 'bg-[#D9F976] text-[#052E2B] shadow-xs'
                     : 'text-[#5A726D] hover:bg-[#F1F5F3] dark:text-[#8FB0AA] dark:hover:bg-[#132926]'
