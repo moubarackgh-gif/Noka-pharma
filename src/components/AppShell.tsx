@@ -776,7 +776,6 @@ export function AppShell({
         <main className="mx-auto w-full min-w-0 max-w-[1380px] flex-1 overflow-x-clip px-3 pb-[calc(env(safe-area-inset-bottom)+84px)] pt-3 sm:px-5 sm:pt-5 lg:px-7 lg:pb-10">
           {children}
 
- </footer>
         </main>
       </div>
 
